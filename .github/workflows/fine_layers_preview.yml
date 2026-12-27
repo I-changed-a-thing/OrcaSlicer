@@ -1,0 +1,79 @@
+# Only for the preview branch of this fork: builds the Windows version, runs its
+# tests and publishes it as a release.
+name: Fine layers preview
+
+on:
+  push:
+    branches:
+      - fine-layers-preview
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+  workflow_dispatch:
+
+concurrency:
+  group: fine-layers-preview
+  cancel-in-progress: true
+
+jobs:
+  build_windows:
+    name: Build Windows x64
+    permissions:
+      actions: write
+      contents: write
+      id-token: write
+    uses: ./.github/workflows/build_check_cache.yml
+    with:
+      os: windows-latest
+      arch: x64
+      compiler: clang
+    secrets: inherit
+
+  unit_tests:
+    name: Windows x64 tests
+    needs: build_windows
+    if: ${{ !cancelled() && needs.build_windows.result == 'success' }}
+    uses: ./.github/workflows/unit_tests.yml
+    with:
+      os: windows-latest
+      artifact: ${{ github.sha }}-tests-windows-x64
+
+  release:
+    name: Publish the download
+    needs: unit_tests
+    if: ${{ !cancelled() && needs.unit_tests.result == 'success' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: OrcaSlicer_Windows_*_x64_portable
+          path: download
+      - name: Pack and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: fine-layers-preview-${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          exe=$(find download -name orca-slicer.exe)
+          test "$(wc -l <<< "$exe")" = 1 && test -s "$exe"
+          mv "$(dirname "$exe")" OrcaSlicer-fine-layers
+          # OrcaSlicer keeps its settings in a data_dir folder next to it if there is one.
+          mkdir -p OrcaSlicer-fine-layers/data_dir
+          echo "The settings of this version are kept here, apart from a normal OrcaSlicer." > OrcaSlicer-fine-layers/data_dir/about.txt
+          zip -qr9 OrcaSlicer-fine-layers-Windows-x64.zip OrcaSlicer-fine-layers
+          cat > notes.md <<EOF
+          Unofficial test version of OrcaSlicer with fine layers, for 64-bit Windows 10 and 11.
+
+          1. Download \`OrcaSlicer-fine-layers-Windows-x64.zip\` below.
+          2. Right-click it and choose **Extract All**.
+          3. Start \`orca-slicer.exe\` in the new folder.
+
+          Windows may warn you, because this version is not signed: click **More info**, then **Run anyway**. It does not replace your normal OrcaSlicer.
+
+          [How to use fine layers](https://github.com/$GITHUB_REPOSITORY#use-fine-layers)
+          EOF
+          gh release create "$TAG" OrcaSlicer-fine-layers-Windows-x64.zip -R "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "Fine layers preview ${{ github.run_number }}" --notes-file notes.md --latest
