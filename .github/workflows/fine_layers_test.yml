@@ -11,7 +11,7 @@ on:
       - 'docs/**'
 
 concurrency:
-  group: fine-layers-test-${{ github.ref }}
+  group: fine-layers-test-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
