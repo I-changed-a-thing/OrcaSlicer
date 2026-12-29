@@ -263,7 +263,7 @@ score highest. It selects facets by mode:
 | --- | --- |
 | Paint only | Nothing; the heat map shows the score of every face. |
 | All outward-facing walls | Every wall facet. |
-| Walls with visible layer steps | Wall facets stepping at least the minimum step, and, optionally, overhangs past an angle. |
+| Walls with visible layer steps | Wall facets stepping at least the minimum step and leaning at most a maximum angle from upright. Slopes and overhangs have a maximum of their own; by default all slopes and no overhangs are selected, as overhangs print better with the layer height. |
 
 With "only faces seen from outside", a facet is kept only when at least one of
 four rays from it (along its normal, tilted up, and tilted to either side)

@@ -6,6 +6,7 @@
 #include "libslic3r/Point.hpp"
 #include "libslic3r/TriangleMesh.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <vector>
@@ -85,6 +86,48 @@ TEST_CASE("Slope mode selects the sides of a pyramid", "[FineLayerSuggestion]")
         }
     // The four sides, not the bottom.
     CHECK(selected == 4);
+}
+
+TEST_CASE("Slopes and overhangs each have their own maximum angle", "[FineLayerSuggestion]")
+{
+    // Two pyramids on top of each other, point up and point down: four slopes and four overhangs, all leaning 45 degrees.
+    const indexed_triangle_set its { { {0, 2, 3}, {0, 3, 4}, {0, 4, 5}, {0, 5, 2}, {1, 3, 2}, {1, 4, 3}, {1, 5, 4}, {1, 2, 5} },
+                                     { {10.f, 10.f, 20.f}, {10.f, 10.f, 0.f}, {0.f, 0.f, 10.f}, {20.f, 0.f, 10.f}, {20.f, 20.f, 10.f}, {0.f, 20.f, 10.f} } };
+    FineLayerRules rules;
+    rules.mode         = FineLayerMode::Slope;
+    rules.layer_height = 0.2;
+    rules.min_step     = 0.1;
+    // The first four facets are the slopes, the others the overhangs.
+    const auto num_selected = [&its, &rules](bool overhangs) {
+        const FineLayerSuggestion suggestion = suggest_fine_layers(its, Transform3d::Identity(), rules);
+        const auto                begin      = suggestion.selected.begin() + (overhangs ? 4 : 0);
+        return std::count(begin, begin + 4, true);
+    };
+
+    // By default, all slopes and no overhangs, not even with a minimum step of 0.
+    CHECK(num_selected(false) == 4);
+    CHECK(num_selected(true) == 0);
+    rules.min_step = 0.;
+    CHECK(num_selected(true) == 0);
+    rules.min_step = 0.1;
+
+    // A face at the maximum angle is within it.
+    rules.max_overhang_angle = 45.;
+    CHECK(num_selected(true) == 4);
+    rules.max_overhang_angle = 40.;
+    CHECK(num_selected(true) == 0);
+    CHECK(num_selected(false) == 4);
+
+    rules.max_overhang_angle = 90.;
+    rules.max_slope_angle    = 40.;
+    CHECK(num_selected(false) == 0);
+    CHECK(num_selected(true) == 4);
+
+    // The minimum step holds for both.
+    rules.max_slope_angle = 90.;
+    rules.min_step        = 0.3;
+    CHECK(num_selected(false) == 0);
+    CHECK(num_selected(true) == 0);
 }
 
 TEST_CASE("The walls of a closed cavity are left out as hidden", "[FineLayerSuggestion]")

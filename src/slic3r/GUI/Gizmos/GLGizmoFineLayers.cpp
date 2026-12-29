@@ -80,8 +80,11 @@ bool GLGizmoFineLayers::on_init()
     m_desc["flow_ratio_tooltip"] = _L("Flow ratio of the fine layers. Raise it if their thin lines come out under-extruded, lower it if they bulge.");
     m_desc["min_step"]         = _L("Minimum step");
     m_desc["min_step_tooltip"] = _L("Suggests the walls where a layer leaves a step at least this wide on the surface, as on slopes and domes.");
-    m_desc["overhangs"]        = _L("Overhangs");
-    m_desc["overhang_angle"]   = _L("Overhang angle");
+    m_desc["max_slope_angle"]  = _L("Maximum slope angle");
+    m_desc["max_slope_angle_tooltip"] = _L("Suggests surfaces facing up only if they lean at most this far from upright. 0° is an upright wall, 90° a flat top.");
+    m_desc["max_overhang_angle"] = _L("Maximum overhang angle");
+    m_desc["max_overhang_angle_tooltip"] = _L("Suggests overhangs only if they lean at most this far from upright. Steep overhangs often print better with normal layers. "
+                                              "0° leaves out all overhangs, 90° includes all of them.");
     m_desc["visible_only"]     = _L("Only faces seen from outside");
     m_desc["heat_map"]         = _L("Heat map");
     m_desc["heat_map_tooltip"] = _L("Colours the suggested faces from blue, where fine layers gain little, to red, where they gain the most. "
@@ -170,7 +173,8 @@ void GLGizmoFineLayers::update_heat_map()
     wxBusyCursor wait;
     m_rules.layer_height   = layer_height(*mo);
     m_rules.min_step       = m_min_step;
-    m_rules.overhang_angle = m_overhang_angle;
+    m_rules.max_slope_angle    = m_max_slope_angle;
+    m_rules.max_overhang_angle = m_max_overhang_angle;
     const int         instance_idx = std::max(0, m_parent.get_selection().get_instance_idx());
     const Transform3d instance     = mo->instances[instance_idx]->get_transformation().get_matrix();
 
@@ -280,7 +284,7 @@ void GLGizmoFineLayers::apply_suggestion()
 float GLGizmoFineLayers::extra_labels_width() const
 {
     float width = 0.f;
-    for (const char *key : {"mode", "pass_height", "flow_ratio", "min_step", "overhang_angle"})
+    for (const char *key : {"mode", "pass_height", "flow_ratio", "min_step", "max_slope_angle", "max_overhang_angle"})
         width = std::max(width, m_imgui->calc_text_size(m_desc.at(key)).x);
     return width;
 }
@@ -353,16 +357,21 @@ void GLGizmoFineLayers::on_render_extra_input(float sliders_left_width, float sl
         if (slider("fine_layer_min_step", &m_min_step, 0.f, 1.f, "%.2f"))
             m_heat_map_dirty = true;
 
-        if (m_imgui->bbl_checkbox(m_desc["overhangs"], m_rules.overhangs))
+        const std::string format_str = std::string("%.f") + I18N::translate_utf8("°", "Face angle threshold,"
+                                                                                      "placed after the number with no whitespace in between.");
+        ImGui::AlignTextToFramePadding();
+        m_imgui->text(m_desc["max_slope_angle"]);
+        if (ImGui::IsItemHovered())
+            m_imgui->tooltip(m_desc["max_slope_angle_tooltip"], ImGui::GetFontSize() * 20.0f);
+        if (slider("fine_layer_max_slope_angle", &m_max_slope_angle, 0.f, 90.f, format_str.data()))
             m_heat_map_dirty = true;
-        if (m_rules.overhangs) {
-            ImGui::AlignTextToFramePadding();
-            m_imgui->text(m_desc["overhang_angle"]);
-            const std::string format_str = std::string("%.f") + I18N::translate_utf8("°", "Face angle threshold,"
-                                                                                          "placed after the number with no whitespace in between.");
-            if (slider("fine_layer_overhang_angle", &m_overhang_angle, 0.f, 90.f, format_str.data()))
-                m_heat_map_dirty = true;
-        }
+
+        ImGui::AlignTextToFramePadding();
+        m_imgui->text(m_desc["max_overhang_angle"]);
+        if (ImGui::IsItemHovered())
+            m_imgui->tooltip(m_desc["max_overhang_angle_tooltip"], ImGui::GetFontSize() * 20.0f);
+        if (slider("fine_layer_max_overhang_angle", &m_max_overhang_angle, 0.f, 90.f, format_str.data()))
+            m_heat_map_dirty = true;
     }
     if (m_rules.mode != FineLayerMode::Paint && m_imgui->bbl_checkbox(m_desc["visible_only"], m_rules.visible_only))
         m_heat_map_dirty = true;

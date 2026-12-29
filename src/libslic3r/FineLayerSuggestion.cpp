@@ -41,7 +41,11 @@ FineLayerSuggestion suggest_fine_layers(const indexed_triangle_set &its, const T
     constexpr double full_step   = 0.5;
     const Matrix3d   normal_trafo = trafo.linear().inverse().transpose();
     const Vec3d      up           = (trafo.linear().inverse() * Vec3d::UnitZ()).normalized();
-    const double     sin_overhang = std::sin(rules.overhang_angle * PI / 180.);
+    // A face at the angle of the limit itself is within it, whatever the rounding of its normal.
+    const auto       sin_limit    = [](double angle) { return std::sin(std::min(angle + 0.01, 90.) * PI / 180.); };
+    const double     max_up       = sin_limit(rules.max_slope_angle);
+    // At 0 degrees nothing that faces down is chosen, not even with a minimum step of 0.
+    const double     max_down     = rules.max_overhang_angle > 0. ? sin_limit(rules.max_overhang_angle) : 0.;
     const bool       suggest      = rules.mode != FineLayerMode::Paint;
     // A face is seen from outside when a ray from it outwards, straight or tilted up or to the side, leaves the part.
     const std::unique_ptr<AABBMesh> aabb = suggest && rules.visible_only ? std::make_unique<AABBMesh>(its) : nullptr;
@@ -61,8 +65,8 @@ FineLayerSuggestion suggest_fine_layers(const indexed_triangle_set &its, const T
             out.score[idx] = float(std::min(1., step / full_step));
             if (! suggest || std::abs(normal.z()) >= flat_normal_z)
                 continue;
-            bool chosen = rules.mode == FineLayerMode::OutwardWalls || step >= rules.min_step ||
-                          (rules.overhangs && normal.z() < 0. && -normal.z() >= sin_overhang);
+            bool chosen = rules.mode == FineLayerMode::OutwardWalls ||
+                          (step >= rules.min_step && normal.z() <= max_up && -normal.z() <= max_down);
             if (chosen && aabb) {
                 const Vec3d n      = local_normal.normalized();
                 const Vec3d side   = n.cross(up).squaredNorm() > 1e-12 ? Vec3d(n.cross(up).normalized()) : Vec3d(n.unitOrthogonal());

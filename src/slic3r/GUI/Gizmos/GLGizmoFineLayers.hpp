@@ -66,7 +66,8 @@ private:
     bool          m_pass_height_edited { false };
     bool          m_flow_ratio_edited { false };
     float         m_min_step { 0.1f };
-    float         m_overhang_angle { 45.f };
+    float         m_max_slope_angle { 90.f };
+    float         m_max_overhang_angle { 0.f };
     bool          m_show_heat_map { true };
     // The heat map dirty since the rules or the object changed.
     bool          m_heat_map_dirty { true };

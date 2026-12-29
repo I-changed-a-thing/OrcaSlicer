@@ -16,7 +16,7 @@ enum class FineLayerMode : uint8_t
     Paint,
     // Every wall that can be seen from outside.
     OutwardWalls,
-    // The walls where a layer leaves a visible step: slopes, domes and, optionally, overhangs.
+    // The walls where a layer leaves a visible step: slopes and domes, and overhangs up to an angle.
     Slope,
 };
 
@@ -27,9 +27,10 @@ struct FineLayerRules
     double       layer_height   { 0.2 };
     // Slope mode: the smallest horizontal step a layer leaves on a face for it to be refined, in mm.
     double       min_step       { 0.1 };
-    // Slope mode: also faces overhanging by at least this angle from upright, in degrees.
-    bool         overhangs      { true };
-    double       overhang_angle { 45. };
+    // Slope mode: how far from upright, in degrees, a chosen face may lean, for the faces that face up and for those that
+    // face down. Overhangs are left out by default, as they print better with the layer height.
+    double       max_slope_angle    { 90. };
+    double       max_overhang_angle { 0. };
     // Leave out faces that cannot be seen from outside, as inside holes and cavities.
     bool         visible_only   { true };
 };

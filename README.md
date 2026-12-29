@@ -2,7 +2,15 @@
 
 Fine layers print only the outside of a part in thin layers, for example 0.05 mm. The inside keeps thick, fast layers. Slopes, curves and small text look much smoother, without the print time of a fully fine print.
 
-## [⬇ Download for Windows](https://github.com/I-changed-a-thing/OrcaSlicer/releases/latest)
+## Download
+
+| System | File |
+|---|---|
+| Windows 10 and 11, 64-bit | [**⬇ Download for Windows**](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2026-12-29/OrcaSlicer-fine-layers-Windows-x64.zip) |
+| Linux, 64-bit Intel or AMD | [**⬇ Download for Linux**](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2026-12-29/OrcaSlicer-fine-layers-Linux-x86_64.AppImage) |
+| Mac, Apple Silicon and Intel | [**⬇ Download for Mac**](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2026-12-29/OrcaSlicer-fine-layers-macOS-universal.dmg) |
+
+The Linux and Mac versions are new and barely tested.
 
 ![The same grip printed with normal layers and with fine layers](docs/fine-layers-preview/grip.jpg)
 
@@ -10,17 +18,45 @@ Fine layers print only the outside of a part in thin layers, for example 0.05 mm
 
 ## Install
 
-You need 64-bit Windows 10 or 11.
+### Windows
 
-1. Open the [download page](https://github.com/I-changed-a-thing/OrcaSlicer/releases/latest) and download the file `OrcaSlicer-fine-layers-Windows-x64.zip`.
+1. [Download the zip file](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2026-12-29/OrcaSlicer-fine-layers-Windows-x64.zip).
 2. Right-click the zip file and choose **Extract All**.
 3. Open the new folder and start `orca-slicer.exe`.
 
 Windows may show a blue warning, because this version is not signed. If you downloaded it from this page, click **More info**, then **Run anyway**.
 
-It does not replace your normal OrcaSlicer. It keeps its own settings in its `data_dir` folder, so you set up your printer once more. To use your own presets, export them in your normal OrcaSlicer with **File > Export > Export Preset Bundle**, then load them here with **File > Import > Import Configs**.
+It does not replace your normal OrcaSlicer. It keeps its own settings in its `data_dir` folder. To remove it, delete the folder.
 
-To remove it, delete the folder.
+### Linux
+
+1. [Download the AppImage](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2026-12-29/OrcaSlicer-fine-layers-Linux-x86_64.AppImage).
+2. Open a terminal in the download folder and run:
+
+   ```
+   chmod +x OrcaSlicer-fine-layers-Linux-x86_64.AppImage
+   mkdir -p ~/OrcaSlicer-fine-layers
+   ./OrcaSlicer-fine-layers-Linux-x86_64.AppImage --datadir ~/OrcaSlicer-fine-layers
+   ```
+
+`--datadir` keeps its settings apart from your normal OrcaSlicer. Without it, both use the same settings. It is built on Ubuntu 24.04 and may not run on older systems.
+
+### Mac
+
+1. [Download the dmg file](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2026-12-29/OrcaSlicer-fine-layers-macOS-universal.dmg) and open it.
+2. Make a new folder, for example `OrcaSlicer fine layers` in your home folder, and drag OrcaSlicer into it. In **Applications** it would replace your normal OrcaSlicer.
+3. Make a folder named `data_dir` next to the app. It keeps the settings apart from your normal OrcaSlicer. Without it, both use the same settings.
+4. Start the app.
+
+macOS may block it, because this version is not signed by Apple. If you downloaded it from this page, allow it under **System Settings > Privacy & Security**. If that does not help, run this in Terminal:
+
+```
+xattr -dr com.apple.quarantine ~/"OrcaSlicer fine layers/OrcaSlicer.app"
+```
+
+### Your presets
+
+With its own settings, you set up your printer once more. To use your own presets, export them in your normal OrcaSlicer with **File > Export > Export Preset Bundle**, then load them here with **File > Import > Import Configs**.
 
 ## Use fine layers
 
@@ -30,7 +66,7 @@ To remove it, delete the folder.
 
 1. Select your model and open the **Fine layers** tool in the toolbar above it.
 2. Paint the areas, or choose **Walls with visible layer steps** and click **Apply suggestion**.
-3. Turn off **Overhangs**. In my test, overhangs looked better with normal layers.
+3. Leave **Maximum overhang angle** at 0°. In my test, overhangs looked better with normal layers.
 4. Slice. Fine layers have their own colour in the preview.
 
 ![The fine layers tool with its heat map](docs/fine-layers-preview/tool.png)
@@ -53,4 +89,4 @@ To remove it, delete the folder.
 
 This is [OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer) with fine layers added. All credit for OrcaSlicer goes to its team and contributors, and to Bambu Studio, PrusaSlicer and Slic3r, which it is based on. It is licensed under the [GNU AGPL v3](LICENSE.txt), like OrcaSlicer.
 
-GitHub builds the download from the code on this page. How fine layers work is described in [docs/HLSD/fine-layers.md](docs/HLSD/fine-layers.md).
+The downloads are built on GitHub from the code of their [release](https://github.com/I-changed-a-thing/OrcaSlicer/releases). How fine layers work is described in [docs/HLSD/fine-layers.md](docs/HLSD/fine-layers.md).
