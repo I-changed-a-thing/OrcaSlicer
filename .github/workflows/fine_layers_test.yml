@@ -1,0 +1,59 @@
+# Only for test branches of this fork: builds the Windows and Linux versions and
+# runs their tests. Nothing is published.
+name: Fine layers test build
+
+on:
+  push:
+    branches:
+      - fine-layers-multicolor
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+
+concurrency:
+  group: fine-layers-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build_windows:
+    name: Build Windows x64
+    permissions:
+      actions: write
+      contents: write
+      id-token: write
+    uses: ./.github/workflows/build_check_cache.yml
+    with:
+      os: windows-latest
+      arch: x64
+      compiler: clang
+    secrets: inherit
+
+  unit_tests_windows:
+    name: Windows x64 tests
+    needs: build_windows
+    if: ${{ !cancelled() && needs.build_windows.result == 'success' }}
+    uses: ./.github/workflows/unit_tests.yml
+    with:
+      os: windows-latest
+      artifact: ${{ github.sha }}-tests-windows-x64
+
+  build_linux:
+    name: Build Linux x86_64
+    permissions:
+      actions: write
+      contents: write
+      id-token: write
+    uses: ./.github/workflows/build_check_cache.yml
+    with:
+      os: ubuntu-24.04
+      arch: ''
+    secrets: inherit
+
+  unit_tests_linux:
+    name: Linux x86_64 tests
+    needs: build_linux
+    if: ${{ !cancelled() && needs.build_linux.result == 'success' }}
+    uses: ./.github/workflows/unit_tests.yml
+    with:
+      os: ubuntu-24.04
+      artifact: ${{ github.sha }}-tests-linux-x86_64
