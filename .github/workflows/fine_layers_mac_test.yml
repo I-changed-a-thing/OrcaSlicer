@@ -1,0 +1,53 @@
+# Only for a test branch of this fork: builds the Mac version and runs its tests.
+# Nothing is published.
+name: Fine layers Mac test build
+
+on:
+  push:
+    branches:
+      - fine-layers-multicolor-mac
+
+concurrency:
+  group: fine-layers-mac-test-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  build_macos_arch:
+    name: Build macOS ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x86_64]
+    permissions:
+      actions: write
+      contents: write
+    # Same inputs as build_all.yml, so both share the deps cache.
+    uses: ./.github/workflows/build_check_cache.yml
+    with:
+      os: macos-15
+      arch: ${{ matrix.arch }}
+    secrets: inherit
+
+  build_macos_universal:
+    name: Build macOS Universal
+    needs: build_macos_arch
+    if: ${{ !cancelled() && needs.build_macos_arch.result == 'success' }}
+    permissions:
+      actions: write
+      contents: write
+    uses: ./.github/workflows/build_orca.yml
+    with:
+      os: macos-15
+      arch: universal
+      macos-combine-only: true
+    secrets: inherit
+
+  unit_tests_macos_arm64:
+    name: macOS arm64 tests
+    needs: build_macos_arch
+    if: ${{ !cancelled() && needs.build_macos_arch.result == 'success' }}
+    uses: ./.github/workflows/unit_tests.yml
+    with:
+      os: macos-15
+      artifact: ${{ github.sha }}-tests-macos-arm64
+      test-dir: build/arm64/tests
