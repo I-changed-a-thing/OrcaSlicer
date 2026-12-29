@@ -60,7 +60,7 @@ With its own settings, you set up your printer once more. To use your own preset
 
 ## Use fine layers
 
-**On the whole part:** set **Quality > Fine layers > Fine layer height** to `0.05`.
+**On the whole part:** set **Quality > Fine layers > Fine layers per layer** to `4`. In a 0.2 mm layer, each one is then 0.05 mm high.
 
 **Only where you want them:**
 

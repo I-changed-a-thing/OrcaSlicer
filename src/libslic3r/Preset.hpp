@@ -367,6 +367,12 @@ public:
     {
         if (resolved_parent == nullptr)
             return;
+        // Orca: A preset of the first previews of fine layers that does not set its own layer height.
+        if (const DynamicPrintConfig &heights = cfg.has("layer_height") ? cfg : resolved_parent->config; heights.has("layer_height"))
+            if (int count = 0; handle_legacy_fine_layer_height(cfg, heights.opt_float("layer_height"), count)) {
+                cfg.set_key_value("fine_layer_count", new ConfigOptionInt(count));
+                cfg.erase("fine_layer_height");
+            }
         std::string &inherits = Preset::inherits(cfg);
         if (inherits != resolved_parent->name)
             inherits = resolved_parent->name;

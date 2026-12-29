@@ -5971,7 +5971,7 @@ ModelVolume *ObjectList::add_painted_modifier(int obj_idx, const ModelVolume &ho
 bool ObjectList::open_painted_modifier_tool(const ModelVolume &painted_modifier)
 {
     GLGizmosManager &gizmos_mgr = wxGetApp().plater()->get_view3D_canvas3D()->get_gizmos_manager();
-    // Orca: A painted modifier that sets a fine layer height is edited in the fine layers tool.
+    // Orca: A painted modifier that sets a number of fine layers is edited in the fine layers tool.
     const GLGizmosManager::EType type = GLGizmoFineLayers::is_fine_layer_modifier(painted_modifier) ?
         GLGizmosManager::EType::FineLayers : GLGizmosManager::EType::PaintedModifier;
     if (auto *gizmo = dynamic_cast<GLGizmoPaintedModifier *>(gizmos_mgr.get_gizmo(type)))

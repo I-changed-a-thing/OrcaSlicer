@@ -1183,6 +1183,10 @@ extern void compute_filament_override_value(const std::string& opt_key, const Co
 
 void handle_legacy_sla(DynamicPrintConfig &config);
 
+// Orca: The first previews of fine layers set the height of one, `fine_layer_height`. Returns whether `config` does, and
+// in `count` the `fine_layer_count` that prints the same in layers of `layer_height`.
+bool handle_legacy_fine_layer_height(const ConfigBase &config, double layer_height, int &count);
+
 class StaticPrintConfig : public StaticConfig
 {
 public:
@@ -1665,7 +1669,7 @@ PRINT_CONFIG_CLASS_DEFINE(
     ((ConfigOptionBool,                 separated_infills))
     ((ConfigOptionString,               extra_solid_infills))
     // Orca: Fine layers, see docs/HLSD/fine-layers.md
-    ((ConfigOptionFloat,                fine_layer_height))
+    ((ConfigOptionInt,                  fine_layer_count))
     ((ConfigOptionFloat,                fine_layer_flow_ratio))
     ((ConfigOptionFloat,                fine_layer_scarf_length))
     ((ConfigOptionFloat,                fine_layer_joint_overlap))

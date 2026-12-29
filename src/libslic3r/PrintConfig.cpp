@@ -5360,19 +5360,24 @@ void PrintConfigDef::init_fff_params()
     def->mode = comSimple;
     def->set_default_value(new ConfigOptionEnum<FuzzySkinType>(FuzzySkinType::Disabled_fuzzy));
 
-    def = this->add("fine_layer_height", coFloat);
-    def->label = L("Fine layer height");
+    def = this->add("fine_layer_count", coInt);
+    def->label = L("Fine layers per layer");
     def->category = L("Quality");
     def->tooltip = L("Prints the outer surface in several fine layers per layer, each following the model at its own height, "
                      "while inner walls and infill keep the normal layer height. This reduces visible layer lines without "
                      "the print time of a fully fine print.\n\n"
-                     "The value is the target height of one fine layer. It is rounded so that a whole number of fine layers fills "
-                     "each layer. Set it on a part, a modifier or a painted modifier to use fine layers only there.\n\n"
+                     "The fine layers share the layer height evenly: 4 fine layers in a layer of 0.2 mm are 0.05 mm high each. "
+                     "Fine layers under 0.02 mm may not print well. Set the number on a part, a modifier or a painted modifier "
+                     "to use fine layers only there.\n\n"
                      "Set to 0 to disable. This feature is experimental.");
-    def->sidetext = L("mm");	// millimeters, CIS languages need translation
     def->min = 0;
-    def->max = 1;
+    def->max = 50;
     def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionInt(0));
+
+    // The setting of the first previews, only read to convert it, see handle_legacy_fine_layer_height().
+    def = this->add("fine_layer_height", coFloat);
+    def->min = 0;
     def->set_default_value(new ConfigOptionFloat(0.));
 
     def = this->add("fine_layer_flow_ratio", coFloat);
@@ -11360,6 +11365,9 @@ void PrintConfigDef::handle_legacy(t_config_option_key &opt_key, std::string &va
                 ReplaceString(value, split_key, copy_key);
             }
         }
+    } else if (opt_key == "fine_layer_height" && value.empty()) {
+        // A key listed in different_settings_to_system. Its value is converted by handle_legacy_fine_layer_height().
+        opt_key = "fine_layer_count";
     } else if (opt_key == "overhang_fan_threshold" && value == "5%") {
         value = "10%";
     } else if ((opt_key == "top_surface_pattern" || opt_key == "bottom_surface_pattern" || opt_key == "internal_solid_infill_pattern") &&
@@ -11551,6 +11559,17 @@ void PrintConfigDef::handle_legacy(t_config_option_key &opt_key, std::string &va
     }
 }
 
+bool handle_legacy_fine_layer_height(const ConfigBase &config, double layer_height, int &count)
+{
+    const auto *pass_height = config.option<ConfigOptionFloat>("fine_layer_height");
+    if (pass_height == nullptr)
+        return false;
+    // As the previews worked it out: rounded to a whole number, of no less than 0.02 mm each.
+    count = pass_height->value <= 0. || layer_height < 0.04 - 1e-6 ? 0 :
+        std::clamp(int(std::lround(layer_height / pass_height->value)), 1, int(layer_height / 0.02 + 1e-6));
+    return true;
+}
+
 // Called after a config is loaded as a whole.
 // Perform composite conversions, for example merging multiple keys into one key.
 // Don't convert single options here, implement such conversion in PrintConfigDef::handle_legacy() instead.
@@ -11608,6 +11627,13 @@ void PrintConfigDef::handle_legacy_composite(DynamicPrintConfig &config)
     // Orca: a config saved before a key joined filament_options_with_variant stores it once per filament
     // rather than once per filament variant, and one exported by an older CLI may store a single value.
     normalize_filament_values_to_variants(config);
+
+    // A preset that inherits its layer height is converted by Preset::normalize_inherits().
+    if (config.has("layer_height"))
+        if (int count = 0; handle_legacy_fine_layer_height(config, config.opt_float("layer_height"), count)) {
+            config.set_key_value("fine_layer_count", new ConfigOptionInt(count));
+            config.erase("fine_layer_height");
+        }
 }
 
 const PrintConfigDef print_config_def;
