@@ -1,0 +1,59 @@
+# Only for the publishing branch of this fork: releases the tested files of one test build.
+name: Fine layers publish
+
+on:
+  push:
+    branches:
+      - fine-layers-publish
+
+jobs:
+  release:
+    name: Publish the downloads
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN: "52534353098"
+      TARGET: b07afa3da9b07b942496f8d31072cbaa87fc6337
+      TAG: fine-layers-preview-2026-12-29-2
+    steps:
+      - name: Pack and publish
+        run: |
+          set -euo pipefail
+          test "$(gh run view "$RUN" -R "$GITHUB_REPOSITORY" --json conclusion -q .conclusion)" = success
+          gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n OrcaSlicer_Windows_V2.6.0-dev_x64_portable -D win
+          gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n OrcaSlicer_Linux_ubuntu_2404_V2.6.0-dev -D linux
+          exe=$(find win -name orca-slicer.exe)
+          test "$(wc -l <<< "$exe")" = 1 && test -s "$exe"
+          mv "$(dirname "$exe")" OrcaSlicer-fine-layers
+          # OrcaSlicer keeps its settings in a data_dir folder next to it if there is one.
+          mkdir -p OrcaSlicer-fine-layers/data_dir
+          echo "The settings of this version are kept here, apart from a normal OrcaSlicer." > OrcaSlicer-fine-layers/data_dir/about.txt
+          zip -qr9 OrcaSlicer-fine-layers-Windows-x64.zip OrcaSlicer-fine-layers
+          app=$(find linux -name '*.AppImage')
+          test "$(wc -l <<< "$app")" = 1 && test -s "$app"
+          mv "$app" OrcaSlicer-fine-layers-Linux-x86_64.AppImage
+          cat > notes.md <<'EOF'
+          Unofficial test version of OrcaSlicer with fine layers, for Windows and Linux.
+
+          | System | File |
+          |---|---|
+          | Windows 10 and 11, 64-bit | `OrcaSlicer-fine-layers-Windows-x64.zip` |
+          | Linux, 64-bit Intel or AMD | `OrcaSlicer-fine-layers-Linux-x86_64.AppImage` |
+          | Mac | Not in this release. The [previous version](https://github.com/I-changed-a-thing/OrcaSlicer/releases/tag/fine-layers-preview-2026-12-29) has a Mac file, without these fixes. |
+
+          **[How to install it](https://github.com/I-changed-a-thing/OrcaSlicer#install)**, also apart from your normal OrcaSlicer · [How to use fine layers](https://github.com/I-changed-a-thing/OrcaSlicer#use-fine-layers)
+
+          ## Fixed
+
+          - **Several colours:** each colour now prints its own fine layers. Before, one colour printed all of them.
+          - **Painted sides:** a single side painted in another colour, or left out with the fine layers tool, is no longer printed twice.
+          - **Thin walls and small text:** they are no longer missing or printed with too much plastic.
+          - **Z contouring:** it no longer goes wrong where fine layers end on a shallow slope.
+
+          Several colours and other nozzle sizes are only checked in the slicer, not printed yet. Look at the colours in the preview before you print. Windows may warn you, because this version is not signed.
+          EOF
+          gh release create "$TAG" OrcaSlicer-fine-layers-Windows-x64.zip OrcaSlicer-fine-layers-Linux-x86_64.AppImage \
+            -R "$GITHUB_REPOSITORY" --target "$TARGET" --title "Fine layers preview, 29 December 2026 (2)" --notes-file notes.md --latest
