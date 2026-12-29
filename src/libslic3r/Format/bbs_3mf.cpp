@@ -9693,6 +9693,30 @@ private:
 };
 
 
+// Orca: Converts the fine layer heights that projects of the first previews of fine layers set on objects, parts and
+// height ranges, by the layer height these print at.
+static void handle_legacy_fine_layer_heights(Model &model, const DynamicPrintConfig &project_config)
+{
+    const auto layer_height_of = [](const DynamicPrintConfig &config, double otherwise) {
+        return config.has("layer_height") ? config.opt_float("layer_height") : otherwise;
+    };
+    const auto convert = [](ModelConfig &config, double layer_height) {
+        if (int count = 0; handle_legacy_fine_layer_height(config.get(), layer_height, count)) {
+            config.set_key_value("fine_layer_count", new ConfigOptionInt(count));
+            config.erase("fine_layer_height");
+        }
+    };
+    const double project_height = layer_height_of(project_config, 0.2);
+    for (ModelObject *object : model.objects) {
+        const double object_height = layer_height_of(object->config.get(), project_height);
+        convert(object->config, object_height);
+        for (ModelVolume *volume : object->volumes)
+            convert(volume->config, object_height);
+        for (auto &[range, config] : object->layer_config_ranges)
+            convert(config, layer_height_of(config.get(), object_height));
+    }
+}
+
 //BBS: add plate data list related logic
 bool load_bbs_3mf(const char* path, DynamicPrintConfig* config, ConfigSubstitutionContext* config_substitutions, Model* model, PlateDataPtrs* plate_data_list, std::vector<Preset*>* project_presets,
                     bool* is_bbl_3mf, bool* is_orca_3mf, Semver* file_version, Import3mfProgressFn proFn, LoadStrategy strategy, BBLProject *project, int plate_id)
@@ -9707,6 +9731,7 @@ bool load_bbs_3mf(const char* path, DynamicPrintConfig* config, ConfigSubstituti
     importer.log_errors();
     //BBS: remove legacy project logic currently
     //handle_legacy_project_loaded(importer.version(), *config);
+    handle_legacy_fine_layer_heights(*model, *config);
     return res;
 }
 

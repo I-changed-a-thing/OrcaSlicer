@@ -23,7 +23,7 @@ class GLCanvas3D;
 class TriangleSelectorGUI;
 
 // Orca: Chooses where fine layers go, see the "Suggestions" section of docs/HLSD/fine-layers.md. It paints painted
-// modifiers that set a fine layer height, and shows a heat map of where fine layers gain the most and which faces
+// modifiers that set a number of fine layers, and shows a heat map of where fine layers gain the most and which faces
 // the current rules suggest.
 class GLGizmoFineLayers : public GLGizmoPaintedModifier
 {
@@ -32,7 +32,7 @@ public:
 
     void render_painter_gizmo() override;
 
-    // Whether `volume` is a painted modifier made by this tool: one that sets a fine layer height.
+    // Whether `volume` is a painted modifier made by this tool: one that sets a number of fine layers.
     static bool is_fine_layer_modifier(const ModelVolume &volume);
 
 protected:
@@ -56,14 +56,14 @@ private:
     // Turns a new painted modifier into a fine layer one.
     void make_fine_layer_modifier(ModelVolume &painted_modifier) const;
     // Sets `opt_key` of the fine layer modifier being painted, if there is one, to `value`.
-    void set_target_option(const std::string &opt_key, double value);
+    void set_target_option(const std::string &opt_key, const ConfigOption &value);
     double layer_height(const ModelObject &mo) const;
 
     FineLayerRules m_rules;
-    float         m_pass_height { 0.05f };
+    int           m_count { 4 };
     float         m_flow_ratio { 1.f };
-    // The fine layer height or the flow ratio edited and not yet rounded or applied to the modifier.
-    bool          m_pass_height_edited { false };
+    // The number of fine layers or the flow ratio edited and not yet applied to the modifier.
+    bool          m_count_edited { false };
     bool          m_flow_ratio_edited { false };
     float         m_min_step { 0.1f };
     float         m_max_slope_angle { 90.f };
