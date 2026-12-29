@@ -24,7 +24,7 @@ jobs:
     # Same inputs as build_all.yml, so both share the deps cache.
     uses: ./.github/workflows/build_check_cache.yml
     with:
-      os: macos-26
+      os: macos-15
       arch: ${{ matrix.arch }}
     secrets: inherit
 
@@ -37,7 +37,7 @@ jobs:
       contents: write
     uses: ./.github/workflows/build_orca.yml
     with:
-      os: macos-26
+      os: macos-15
       arch: universal
       macos-combine-only: true
     secrets: inherit
@@ -48,6 +48,6 @@ jobs:
     if: ${{ !cancelled() && needs.build_macos_arch.result == 'success' }}
     uses: ./.github/workflows/unit_tests.yml
     with:
-      os: macos-26
+      os: macos-15
       artifact: ${{ github.sha }}-tests-macos-arm64
       test-dir: build/arm64/tests
