@@ -6,11 +6,11 @@ Fine layers print only the outside of a part in thin layers, for example 0.05 mm
 
 | System | File |
 |---|---|
-| Windows 10 and 11, 64-bit | [**⬇ Download for Windows**](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2026-12-29/OrcaSlicer-fine-layers-Windows-x64.zip) |
-| Linux, 64-bit Intel or AMD | [**⬇ Download for Linux**](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2026-12-29/OrcaSlicer-fine-layers-Linux-x86_64.AppImage) |
-| Mac, Apple Silicon and Intel | [**⬇ Download for Mac**](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2026-12-29/OrcaSlicer-fine-layers-macOS-universal.dmg) |
+| Windows 10 and 11, 64-bit | [**⬇ Download for Windows**](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2026-12-29-2/OrcaSlicer-fine-layers-Windows-x64.zip) |
+| Linux, 64-bit Intel or AMD | [**⬇ Download for Linux**](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2026-12-29-2/OrcaSlicer-fine-layers-Linux-x86_64.AppImage) |
+| Mac, Apple Silicon and Intel (older version) | [**⬇ Download for Mac**](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2026-12-29/OrcaSlicer-fine-layers-macOS-universal.dmg) |
 
-The Linux and Mac versions are new and barely tested.
+The Linux and Mac versions are new and barely tested. The Mac version is still the previous one, without the latest fixes: with several colours, it prints all fine layers in one of them.
 
 ![The same grip printed with normal layers and with fine layers](docs/fine-layers-preview/grip.jpg)
 
@@ -20,7 +20,7 @@ The Linux and Mac versions are new and barely tested.
 
 ### Windows
 
-1. [Download the zip file](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2026-12-29/OrcaSlicer-fine-layers-Windows-x64.zip).
+1. [Download the zip file](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2026-12-29-2/OrcaSlicer-fine-layers-Windows-x64.zip).
 2. Right-click the zip file and choose **Extract All**.
 3. Open the new folder and start `orca-slicer.exe`.
 
@@ -30,7 +30,7 @@ It does not replace your normal OrcaSlicer. It keeps its own settings in its `da
 
 ### Linux
 
-1. [Download the AppImage](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2026-12-29/OrcaSlicer-fine-layers-Linux-x86_64.AppImage).
+1. [Download the AppImage](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2026-12-29-2/OrcaSlicer-fine-layers-Linux-x86_64.AppImage).
 2. Open a terminal in the download folder and run:
 
    ```
@@ -81,6 +81,7 @@ With its own settings, you set up your printer once more. To use your own preset
 
 - This is experimental. Start with a small print and look at the preview first.
 - I have only printed PLA on an Elegoo Neptune 4 with a 0.4 mm nozzle.
+- Several colours and other nozzle sizes are only checked in the slicer, not printed yet. Look at the colours in the preview before you print.
 - If the fine areas look thin or have gaps, raise **Fine layer flow ratio** a little.
 
 ![Small text: fine layers on the left, normal layers on the right](docs/fine-layers-preview/small-text.jpg)
