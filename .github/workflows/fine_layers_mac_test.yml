@@ -8,7 +8,7 @@ on:
       - fine-layers-multicolor-mac
 
 concurrency:
-  group: fine-layers-mac-test-${{ github.sha }}
+  group: fine-layers-mac-test
   cancel-in-progress: true
 
 jobs:
