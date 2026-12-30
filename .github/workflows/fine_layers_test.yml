@@ -1,5 +1,5 @@
 # Only for test branches of this fork: builds the Windows and Linux versions and
-# runs their tests. Nothing is published.
+# runs their tests. Nothing is published from here.
 name: Fine layers test build
 
 on:
