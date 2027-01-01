@@ -8,9 +8,9 @@ Fine layers print only the outside of a part in thin layers, for example 0.05 mm
 |---|---|
 | Windows 10 and 11, 64-bit | [**⬇ Download for Windows**](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2026-12-29-2/OrcaSlicer-fine-layers-Windows-x64.zip) |
 | Linux, 64-bit Intel or AMD | [**⬇ Download for Linux**](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2026-12-29-2/OrcaSlicer-fine-layers-Linux-x86_64.AppImage) |
-| Mac, Apple Silicon and Intel (older version) | [**⬇ Download for Mac**](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2026-12-29/OrcaSlicer-fine-layers-macOS-universal.dmg) |
+| Mac, Intel and Apple Silicon, **not tested** | [**⬇ Download for Mac**](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2026-12-29-2/OrcaSlicer-fine-layers-macOS-not-tested.tar.gz) |
 
-The Linux and Mac versions are new and barely tested. The Mac version is still the previous one, without the latest fixes: with several colours, it prints all fine layers in one of them.
+The Linux version is new and barely tested. **The Mac version is not tested at all:** it was built, but nobody has started it yet. It is an Intel app. On Apple Silicon it runs through Rosetta, which macOS offers to install, and is slower than a native app.
 
 ![The same grip printed with normal layers and with fine layers](docs/fine-layers-preview/grip.jpg)
 
@@ -43,7 +43,7 @@ It does not replace your normal OrcaSlicer. It keeps its own settings in its `da
 
 ### Mac
 
-1. [Download the dmg file](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2026-12-29/OrcaSlicer-fine-layers-macOS-universal.dmg) and open it.
+1. [Download the Mac file](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2026-12-29-2/OrcaSlicer-fine-layers-macOS-not-tested.tar.gz) and double-click it to unpack it.
 2. Make a new folder, for example `OrcaSlicer fine layers` in your home folder, and drag OrcaSlicer into it. In **Applications** it would replace your normal OrcaSlicer.
 3. Make a folder named `data_dir` next to the app. It keeps the settings apart from your normal OrcaSlicer. Without it, both use the same settings.
 4. Start the app.
@@ -60,7 +60,7 @@ With its own settings, you set up your printer once more. To use your own preset
 
 ## Use fine layers
 
-**On the whole part:** set **Quality > Fine layers > Fine layer height** to `0.05`.
+**On the whole part:** set **Quality > Fine layers > Fine layers per layer** to `4`. In a 0.2 mm layer, each one is then 0.05 mm high.
 
 **Only where you want them:**
 

@@ -4,16 +4,16 @@
 
 Fine layers print the outer surface of a part in several thin passes per
 layer, the fine layers, while the walls and the infill behind it keep the layer
-height. A layer of 0.2 mm with a fine layer height of 0.05 mm gets four passes,
+height. A layer of 0.2 mm with four fine layers gets four passes of 0.05 mm,
 each following the outline of the
 model at its own height, so the surface shows the steps of a 0.05 mm print for
 little more than the print time of a 0.2 mm one.
 
-It is switched on by `fine_layer_height`, the target height of one pass.
+It is switched on by `fine_layer_count`, the number of passes per layer.
 This is a region setting, so it can be set for a whole print, an object, a part,
 a modifier volume or a painted modifier (see
-[painted-modifiers.md](painted-modifiers.md)). The default of 0 disables it, and
-no code path of the feature runs.
+[painted-modifiers.md](painted-modifiers.md)). The default of 0 disables it, as
+does 1, and no code path of the feature runs.
 
 A whole object or a whole height range that should be printed fine, infill
 included, is the job of the object layer height, the height range modifiers and
@@ -21,19 +21,19 @@ the variable layer height. Fine layers only ever produce a solid fine skin.
 
 ## Passes
 
-A layer of height `H` in a region with a pass height `h` is printed in
-`N = round(H / h)` passes of height `H / N` (`fine_layer_pass_count()`).
-A pass is never thinner than 0.02 mm, and `N = 1` leaves the layer as it is.
-With a variable layer height, `N` is chosen per layer.
+A layer of height `H` in a region with `N = fine_layer_count` is printed in `N`
+passes of height `H / N`. A number, not a height, is set because a whole number
+of passes has to fill the layer. It holds for every layer, so with a variable
+layer height the passes get thinner and thicker with the layers.
 
-The settings page and the object settings round the fine layer height the user
-enters to the height the passes really get, `H / N` to three decimals
-(`fine_layer_rounded_height()`), and say so in a message, as for a value out of
-range. A height too large for two passes is lowered to `H / 2`. The fine layers
-tool rounds its slider the same way when it is released, and shows the number
-and height of the passes per layer under it. The rounding uses the layer height
-of the print or the object; slicing rounds again for every layer, so the stored
-value stays valid when the layer height changes.
+There is no lower limit for the height of a pass. `Print::validate()` warns when
+the thinnest layer of an object gives passes under 0.02 mm, which may not
+extrude reliably. The settings page shows the height the passes get at the set
+layer height next to the number, and the fine layers tool shows it under its slider.
+
+Projects and presets of the first previews set `fine_layer_height`, the target
+height of a pass. It is turned into the number of passes it gave at the layer
+height of the preset, or of the object or height range, when they are loaded.
 
 `fine_layer_flow_ratio` scales the flow of the passes, on top of the filament,
 object and wall flow ratios, for printers that under- or over-extrude thin
@@ -262,7 +262,7 @@ Tool ordering registers the outer wall filament for a layer region that holds
 passes even when it has no other walls, and the object is then visited with that
 filament although none of its islands has extrusions for it.
 
-A painted modifier that sets a fine layer height refines walls only: unlike
+A painted modifier that sets a number of fine layers refines walls only: unlike
 other painted modifiers, its paint on faces looking up or down is not carried
 through the top and bottom shells.
 
@@ -271,8 +271,8 @@ through the top and bottom shells.
 The fine layers tool (`GLGizmoFineLayers`) in the 3D view toolbar chooses where
 fine layers go. It is the painted modifier tool (see
 [painted-modifiers.md](painted-modifiers.md)) for painted modifiers that set
-`fine_layer_height`: the first stroke creates one on the part it paints. Its
-fine layer height and flow ratio sliders show and set the values of the modifier
+`fine_layer_count`: the first stroke creates one on the part it paints. Its
+fine layers per layer and flow ratio sliders show and set the values of the modifier
 being painted, and are given to the modifiers it creates.
 
 `suggest_fine_layers()` (`FineLayerSuggestion.cpp`) scores every facet of a part by

@@ -2,7 +2,6 @@
 
 #include "libslic3r/Color.hpp"
 #include "libslic3r/FineLayerSuggestion.hpp"
-#include "libslic3r/Layer.hpp"
 #include "libslic3r/Model.hpp"
 #include "libslic3r/Point.hpp"
 #include "libslic3r/PresetBundle.hpp"
@@ -59,8 +58,8 @@ GLGizmoFineLayers::GLGizmoFineLayers(GLCanvas3D &parent, const std::string &icon
 
 bool GLGizmoFineLayers::is_fine_layer_modifier(const ModelVolume &volume)
 {
-    return volume.is_painted_modifier() && volume.config.has("fine_layer_height") &&
-           volume.config.opt_float("fine_layer_height") > 0.;
+    return volume.is_painted_modifier() && volume.config.has("fine_layer_count") &&
+           volume.config.opt_int("fine_layer_count") > 1;
 }
 
 std::string GLGizmoFineLayers::on_get_name() const
@@ -75,7 +74,7 @@ bool GLGizmoFineLayers::on_init()
     m_desc["mode_paint"]       = _L("Nothing, paint only");
     m_desc["mode_outward"]     = _L("All outward-facing walls");
     m_desc["mode_slope"]       = _L("Walls with visible layer steps");
-    m_desc["pass_height"]      = _L("Fine layer height");
+    m_desc["count"]            = _L("Fine layers per layer");
     m_desc["flow_ratio"]       = _L("Flow ratio");
     m_desc["flow_ratio_tooltip"] = _L("Flow ratio of the fine layers. Raise it if their thin lines come out under-extruded, lower it if they bulge.");
     m_desc["min_step"]         = _L("Minimum step");
@@ -104,20 +103,20 @@ double GLGizmoFineLayers::layer_height(const ModelObject &mo) const
 void GLGizmoFineLayers::make_fine_layer_modifier(ModelVolume &painted_modifier) const
 {
     painted_modifier.name = _u8L("Fine layers");
-    painted_modifier.config.set("fine_layer_height", double(m_pass_height));
+    painted_modifier.config.set("fine_layer_count", m_count);
     if (m_flow_ratio != 1.f)
         painted_modifier.config.set("fine_layer_flow_ratio", double(m_flow_ratio));
 }
 
-void GLGizmoFineLayers::set_target_option(const std::string &opt_key, double value)
+void GLGizmoFineLayers::set_target_option(const std::string &opt_key, const ConfigOption &value)
 {
     ModelObject *mo = m_c->selection_info()->model_object();
     ModelVolume *painted_modifier = mo == nullptr ? nullptr : target(*mo);
     if (painted_modifier == nullptr || ! is_fine_layer_modifier(*painted_modifier) ||
-        (painted_modifier->config.has(opt_key) && std::abs(painted_modifier->config.opt_float(opt_key) - value) < 1e-6))
+        (painted_modifier->config.has(opt_key) && *painted_modifier->config.option(opt_key) == value))
         return;
     Plater::TakeSnapshot snapshot(wxGetApp().plater(), _u8L("Fine layers editing"), UndoRedo::SnapshotType::GizmoAction);
-    painted_modifier->config.set(opt_key, value);
+    painted_modifier->config.set_key_value(opt_key, value.clone());
     const ModelObjectPtrs &objects = wxGetApp().model().objects;
     wxGetApp().obj_list()->changed_object(int(std::find(objects.begin(), objects.end(), mo) - objects.begin()));
     wxGetApp().obj_list()->update_and_show_object_settings_item();
@@ -142,8 +141,8 @@ void GLGizmoFineLayers::update_from_model_object(bool first_update)
     // The sliders show the values of the fine layer modifier being painted.
     if (const ModelObject *mo = m_c->selection_info()->model_object(); mo != nullptr)
         if (const ModelVolume *current = target(*mo); current != nullptr && is_fine_layer_modifier(*current)) {
-            m_pass_height = float(current->config.opt_float("fine_layer_height"));
-            m_flow_ratio  = current->config.has("fine_layer_flow_ratio") ? float(current->config.opt_float("fine_layer_flow_ratio")) : 1.f;
+            m_count      = current->config.opt_int("fine_layer_count");
+            m_flow_ratio = current->config.has("fine_layer_flow_ratio") ? float(current->config.opt_float("fine_layer_flow_ratio")) : 1.f;
         }
 }
 
@@ -154,7 +153,7 @@ void GLGizmoFineLayers::update_model_object()
     ModelObject *mo = m_c->selection_info()->model_object();
     if (mo == nullptr || m_target_id == target_before)
         return;
-    // The first stroke created a painted modifier: it sets the fine layer height.
+    // The first stroke created a painted modifier: it sets the number of fine layers.
     if (ModelVolume *painted_modifier = target(*mo); painted_modifier != nullptr && ! is_fine_layer_modifier(*painted_modifier)) {
         make_fine_layer_modifier(*painted_modifier);
         const ModelObjectPtrs &objects = wxGetApp().model().objects;
@@ -284,7 +283,7 @@ void GLGizmoFineLayers::apply_suggestion()
 float GLGizmoFineLayers::extra_labels_width() const
 {
     float width = 0.f;
-    for (const char *key : {"mode", "pass_height", "flow_ratio", "min_step", "max_slope_angle", "max_overhang_angle"})
+    for (const char *key : {"mode", "count", "flow_ratio", "min_step", "max_slope_angle", "max_overhang_angle"})
         width = std::max(width, m_imgui->calc_text_size(m_desc.at(key)).x);
     return width;
 }
@@ -321,23 +320,43 @@ void GLGizmoFineLayers::on_render_extra_input(float sliders_left_width, float sl
     ImGuiWrapper::pop_combo_style();
 
     ImGui::AlignTextToFramePadding();
-    m_imgui->text(m_desc["pass_height"]);
-    m_pass_height_edited |= slider("fine_layer_pass_height", &m_pass_height, 0.02f, 0.2f, "%.3f");
-    // Once released, the value jumps to the height the fine layers really get, a whole number of them per layer.
-    const ModelObject *mo               = m_c->selection_info()->model_object();
-    const double       obj_layer_height = mo == nullptr ? 0. : layer_height(*mo);
-    if (m_pass_height_edited && ! ImGui::IsAnyItemActive()) {
-        m_pass_height_edited = false;
-        if (obj_layer_height > 0.)
-            m_pass_height = float(fine_layer_rounded_height(obj_layer_height, m_pass_height));
-        set_target_option("fine_layer_height", m_pass_height);
+    m_imgui->text(m_desc["count"]);
+    // The slider covers the usual numbers, any other one can be typed in.
+    constexpr float slider_max = 12.f;
+    const float     input_max  = print_config_def.get("fine_layer_count")->max;
+    float           in_slider  = std::min(float(m_count), slider_max);
+    float           typed      = float(m_count);
+    ImGui::SameLine(sliders_left_width);
+    ImGui::PushItemWidth(sliders_width);
+    if (m_imgui->bbl_slider_float_style("##fine_layer_count", &in_slider, 2.f, slider_max, "%.0f", 1.0f, true) &&
+        std::lround(in_slider) != std::min(m_count, int(slider_max))) {
+        m_count        = int(std::lround(in_slider));
+        m_count_edited = true;
     }
-    if (const int count = fine_layer_pass_count(obj_layer_height, m_pass_height); count > 1)
+    ImGui::SameLine(drag_left_width + sliders_left_width);
+    ImGui::PushItemWidth(1.5f * slider_icon_width);
+    if (ImGui::BBLDragFloat("##fine_layer_count_input", &typed, 0.05f, 2.f, input_max, "%.0f")) {
+        m_count        = int(std::lround(std::clamp(typed, 2.f, input_max)));
+        m_count_edited = true;
+    }
+    if (m_count_edited && ! ImGui::IsAnyItemActive()) {
+        m_count_edited = false;
+        set_target_option("fine_layer_count", ConfigOptionInt(m_count));
+    }
+    if (const ModelObject *mo = m_c->selection_info()->model_object(); mo != nullptr) {
+        const double obj_layer_height = layer_height(*mo);
+        const float  text_width       = sliders_left_width + sliders_width + slider_icon_width * 1.5f + space_size;
         // TRN: %1% is the number of fine layers, %2% the height of one, %3% the layer height, both in mm.
         m_imgui->text_wrapped(format_wxstr(_L_PLURAL("%1% fine layer of %2% mm per layer of %3% mm",
-                                                     "%1% fine layers of %2% mm per layer of %3% mm", count),
-                                           count, double_to_string(obj_layer_height / count, 3), double_to_string(obj_layer_height, 3)),
-                              sliders_left_width + sliders_width + slider_icon_width * 1.5f + space_size);
+                                                     "%1% fine layers of %2% mm per layer of %3% mm", m_count),
+                                           m_count, double_to_string(obj_layer_height / m_count, 3), double_to_string(obj_layer_height, 3)),
+                              text_width);
+        if (obj_layer_height / m_count < 0.02 - EPSILON) {
+            ImGui::PushStyleColor(ImGuiCol_Text, ImGuiWrapper::COL_WARNING);
+            m_imgui->text_wrapped(_L("Fine layers under 0.02 mm may not print well."), text_width);
+            ImGui::PopStyleColor();
+        }
+    }
 
     ImGui::AlignTextToFramePadding();
     m_imgui->text(m_desc["flow_ratio"]);
@@ -346,7 +365,7 @@ void GLGizmoFineLayers::on_render_extra_input(float sliders_left_width, float sl
     m_flow_ratio_edited |= slider("fine_layer_flow_ratio", &m_flow_ratio, 0.5f, 1.5f, "%.2f");
     if (m_flow_ratio_edited && ! ImGui::IsAnyItemActive()) {
         m_flow_ratio_edited = false;
-        set_target_option("fine_layer_flow_ratio", m_flow_ratio);
+        set_target_option("fine_layer_flow_ratio", ConfigOptionFloat(m_flow_ratio));
     }
 
     if (m_rules.mode == FineLayerMode::Slope) {
