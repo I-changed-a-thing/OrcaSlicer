@@ -6,11 +6,11 @@ Fine layers print only the outside of a part in thin layers, for example 0.05 mm
 
 | System | File |
 |---|---|
-| Windows 10 and 11, 64-bit | [**⬇ Download for Windows**](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2026-12-29-2/OrcaSlicer-fine-layers-Windows-x64.zip) |
-| Linux, 64-bit Intel or AMD | [**⬇ Download for Linux**](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2026-12-29-2/OrcaSlicer-fine-layers-Linux-x86_64.AppImage) |
+| Windows 10 and 11, 64-bit | [**⬇ Download for Windows**](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2027-01-01/OrcaSlicer-fine-layers-Windows-x64.zip) |
+| Linux, 64-bit Intel or AMD | [**⬇ Download for Linux**](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2027-01-01/OrcaSlicer-fine-layers-Linux-x86_64.AppImage) |
 | Mac, Intel and Apple Silicon, **not tested** | [**⬇ Download for Mac**](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2026-12-29-2/OrcaSlicer-fine-layers-macOS-not-tested.tar.gz) |
 
-The Linux version is new and barely tested. **The Mac version is not tested at all:** it was built, but nobody has started it yet. It is an Intel app. On Apple Silicon it runs through Rosetta, which macOS offers to install, and is slower than a native app.
+The Linux version is new and barely tested. **The Mac version is not tested at all:** it was built, but nobody has started it yet. It is also one version older: there you set the height of the fine layers instead of their number. It is an Intel app. On Apple Silicon it runs through Rosetta, which macOS offers to install, and is slower than a native app.
 
 ![The same grip printed with normal layers and with fine layers](docs/fine-layers-preview/grip.jpg)
 
@@ -20,7 +20,7 @@ The Linux version is new and barely tested. **The Mac version is not tested at a
 
 ### Windows
 
-1. [Download the zip file](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2026-12-29-2/OrcaSlicer-fine-layers-Windows-x64.zip).
+1. [Download the zip file](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2027-01-01/OrcaSlicer-fine-layers-Windows-x64.zip).
 2. Right-click the zip file and choose **Extract All**.
 3. Open the new folder and start `orca-slicer.exe`.
 
@@ -30,7 +30,7 @@ It does not replace your normal OrcaSlicer. It keeps its own settings in its `da
 
 ### Linux
 
-1. [Download the AppImage](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2026-12-29-2/OrcaSlicer-fine-layers-Linux-x86_64.AppImage).
+1. [Download the AppImage](https://github.com/I-changed-a-thing/OrcaSlicer/releases/download/fine-layers-preview-2027-01-01/OrcaSlicer-fine-layers-Linux-x86_64.AppImage).
 2. Open a terminal in the download folder and run:
 
    ```
@@ -60,7 +60,7 @@ With its own settings, you set up your printer once more. To use your own preset
 
 ## Use fine layers
 
-**On the whole part:** set **Quality > Fine layers > Fine layers per layer** to `4`. In a 0.2 mm layer, each one is then 0.05 mm high.
+**On the whole part:** set **Quality > Fine layers > Fine layers per layer** to `4`. In a 0.2 mm layer, each one is then 0.05 mm high. (Mac: set **Fine layer height** to `0.05`.)
 
 **Only where you want them:**
 
